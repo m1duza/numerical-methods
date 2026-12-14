@@ -2,20 +2,45 @@ import numpy as np
 
 r = np.float64(1.41421356)
 
-for x0 in [1.5, 0.1]:
+def f(x):
+    return x ** 2 - 2
+
+def df(x):
+    return 2 * x
+
+def newton(f, df, x0, eps, max_iter):
+    journal = []
     x = np.float64(x0)
-    y = np.float64(x0)
+
+    for k in range(1, max_iter + 1):
+        fx = f(x)
+        dfx = df(x)
+
+        if dfx == 0:
+            return x, journal, "производная равна нулю"
+
+        x_new = x - fx / dfx
+        step = abs(x_new - x)
+
+        journal.append((k, x, fx, dfx, x_new, step))
+
+        if step < eps or abs(fx) < eps:
+            return x_new, journal, "точность достигнута"
+
+        x = x_new
+
+    return x, journal, "достигнут лимит шагов"
+
+
+for x0 in [1.5, 0.1]:
+    result, journal, status = newton(f, df, x0, 1e-12, 2)
 
     print("x0 =", x0)
-    print("x без округления, y с округлением до 4 знаков после запятой")
+    print("Статус:", status)
+    print("Ответ:", result)
+    print("Абсолютная погрешность:", abs(result - r))
+    print("Относительная погрешность:", abs(result - r) / r)
+    print("Номер шага, x, f(x), производная, новое x, размер шага")
 
-    for i in range(2):
-        x = x - (x ** 2 - 2) / (2 * x)
-        y = np.round(y - (y ** 2 - 2) / (2 * y), 4)
-        print(x, y)
-
-    print("Абсолютная погрешность без округления", abs(x - r))
-    print("Относительная погрешность без округления", abs(x - r) / r)
-    print("Абсолютная погрешность с округлением", abs(y - r))
-    print("Относительная погрешность с округлением", abs(y - r) / r)
-    print("Разница между результатами", abs(x - y))
+    for row in journal:
+        print(row)
