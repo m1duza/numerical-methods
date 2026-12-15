@@ -8,7 +8,7 @@ def f(x):
 def df(x):
     return 2 * x
 
-def newton(f, df, x0, eps, max_iter):
+def newton(f, df, x0, eps, max_iter, digits=None):
     journal = []
     x = np.float64(x0)
 
@@ -20,8 +20,11 @@ def newton(f, df, x0, eps, max_iter):
             return x, journal, "производная равна нулю"
 
         x_new = x - fx / dfx
-        step = abs(x_new - x)
 
+        if digits is not None:
+            x_new = np.round(x_new, digits)
+
+        step = abs(x_new - x)
         journal.append((k, x, fx, dfx, x_new, step))
 
         if step < eps or abs(fx) < eps:
@@ -34,13 +37,26 @@ def newton(f, df, x0, eps, max_iter):
 
 for x0 in [1.5, 0.1]:
     result, journal, status = newton(f, df, x0, 1e-12, 2)
+    result_round, journal_round, status_round = newton(
+        f, df, x0, 1e-12, 2, digits=4
+    )
 
-    print("x0 =", x0)
+    print("\nx0 =", x0)
+
+    print("Без округления")
     print("Статус:", status)
+    for row in journal:
+        print(row)
     print("Ответ:", result)
     print("Абсолютная погрешность:", abs(result - r))
     print("Относительная погрешность:", abs(result - r) / r)
-    print("Номер шага, x, f(x), производная, новое x, размер шага")
 
-    for row in journal:
+    print("С округлением до 4 знаков")
+    print("Статус:", status_round)
+    for row in journal_round:
         print(row)
+    print("Ответ:", result_round)
+    print("Абсолютная погрешность:", abs(result_round - r))
+    print("Относительная погрешность:", abs(result_round - r) / r)
+
+    print("Разница между ответами:", abs(result - result_round))
